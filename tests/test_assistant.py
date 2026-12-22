@@ -36,7 +36,7 @@ class AssistantTests(unittest.TestCase):
                              "partner network", "1.2.0", "client.py"):
                 self.assertNotIn(excluded, wire)
             ctx_sent = json.loads(request["messages"][1]["content"])
-            self.assertEqual(set(ctx_sent), {"category", "action", "priority",
+            self.assertEqual(set(ctx_sent), {"category", "action", "verify", "priority",
                                              "likelihood", "impact", "fix_listed"})
 
     def test_repeated_retest_guidance_is_flagged(self):

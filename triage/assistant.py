@@ -21,9 +21,7 @@ SCHEMA = {
 }
 TASK = (
     "Help a security reviewer. Use only the supplied control and risk factors. "
-    "Suggest a small preventive change to the software. Explain what to change, "
-    "then ask about a missing assumption that could affect the choice. "
-    "Do not repeat the guidance or describe a test as the change. "
+    "Suggest one concrete remediation step and one question to verify its applicability. "
     "Do not invent facts, versions or identifiers. Do not approve changes or score risk. "
     "Use short English sentences without markup, URLs, commands or code. "
     "Return a JSON object with recommendation and question. End the question with a question mark."
@@ -34,7 +32,7 @@ def payload(row):
     # No identifiers, paths, packages, scanner text, snippets or analyst free text.
     rating = row["assessment"] or {}
     safe = {
-        "category": row["title"], "action": row["action"],
+        "category": row["title"], "action": row["action"], "verify": row["verify"],
         "priority": row["priority"], "likelihood": rating.get("likelihood"),
         "impact": rating.get("impact"), "fix_listed": bool(row["evidence"]["fixes"]),
     }
