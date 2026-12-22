@@ -2,7 +2,7 @@
 
 **Which finding should hold a software release, and why?** This Python CLI combines existing Bandit and pip-audit reports with a reviewer’s assessment of business risk. It produces a prioritised worklist with the evidence, proposed action and retest for every item.
 
-[Read the example report](examples/output/review.md) · [Inspect the JSON](examples/output/review.json) · [Run the checks](../../actions)
+[Example report](examples/output/review.md) · [STRIDE threat model](docs/security-review.md) · [Risk policy](docs/policy.md) · [GitHub Actions](https://github.com/GonzzaloBarbosa/ai-security-triage/actions)
 
 ## A worked example
 

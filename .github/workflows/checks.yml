@@ -30,9 +30,10 @@ jobs:
           persist-credentials: false
       - name: Start an ephemeral Ollama service on loopback
         run: |
-          docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama:0.17.7
-          curl --retry 8 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
-          docker exec ollama ollama pull qwen2.5:0.5b > /dev/null 2>&1
+          # Ollama 0.17.7. Docker can publish a port before the server is ready.
+          docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama@sha256:0ff452f6a4c3c5bb4ab063a1db190b261d5834741a519189ed5301d50e4434d1
+          curl --retry 10 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:11434/api/version
+          docker exec ollama ollama pull qwen2.5:0.5b > model-pull.log 2>&1 || { tail -c 600 model-pull.log; exit 1; }
           docker exec ollama ollama list
       - name: Check real inference on synthetic data only
         run: python3 -m tests.live_model
