@@ -2,7 +2,7 @@
 
 **Which finding should hold a software release, and why?** This Python CLI combines existing Bandit and pip-audit reports with a reviewer’s assessment of business risk. It produces a prioritised worklist with the evidence, proposed action and retest for every item.
 
-[Example report](examples/output/review.md) · [STRIDE threat model](docs/security-review.md) · [Risk policy](docs/policy.md) · [GitHub Actions](https://github.com/GonzzaloBarbosa/ai-security-triage/actions)
+[Example report](examples/output/review.md) · [STRIDE threat model](docs/security-review.md) · [Risk policy](docs/policy.md) · [AI evaluation](docs/ai-review.md) · [GitHub Actions](https://github.com/GonzzaloBarbosa/ai-security-triage/actions)
 
 ## A worked example
 
@@ -14,7 +14,11 @@ A fictional fleet maintenance service receives schedule changes from a partner. 
 | Dependency advisory | An import failure delays one recoverable batch | 2 × 2 | Medium |
 | Runtime assertion | Only a display label in an isolated export is affected | 1 × 1 | Low |
 
-**Decision: HOLD.** Review the trust configuration first. Verify both a trusted and an untrusted test certificate before reconsidering the release. All findings remain pending human review.
+**Release on hold.** Review the trust configuration first. Verify both a trusted and an untrusted test certificate before reconsidering the release. All findings remain pending human review.
+
+## What the model got wrong
+
+The first successful live run returned three correctly formatted recommendations. All three repeated existing test instructions. The CLI now flags high word overlap with existing guidance while keeping the original remediation and risk score intact. [Review the experiment and its limitations](docs/ai-review.md).
 
 ## Reproduce the review
 
@@ -25,7 +29,7 @@ python -m triage --bandit examples/bandit.json --audit examples/pip-audit.json -
 python -m unittest discover -v
 ```
 
-Open `reports/demo/review.md` or read `reports/demo/review.json` in a pipeline. Use a fresh output directory for each run. The tests compare the generated reports byte for byte with the published examples.
+Open `reports/demo/review.md` or read `reports/demo/review.json` in a pipeline. Use a fresh output directory for each run. The 28 automated tests include a byte-for-byte comparison with the published examples. [Try the follow-up exercise](docs/policy.md#reconciliation-exercise) to see why removing a finding alone cannot clear the hold.
 
 ## How the decision works
 
