@@ -21,7 +21,9 @@ SCHEMA = {
 }
 TASK = (
     "Help a security reviewer. Use only the supplied control and risk factors. "
-    "Suggest one concrete remediation step and one question to verify its applicability. "
+    "Suggest a small preventive change to the software. Explain what to change, "
+    "then ask about a missing assumption that could affect the choice. "
+    "Do not repeat the guidance or describe a test as the change. "
     "Do not invent facts, versions or identifiers. Do not approve changes or score risk. "
     "Use short English sentences without markup, URLs, commands or code. "
     "Return a JSON object with recommendation and question. End the question with a question mark."
@@ -32,7 +34,7 @@ def payload(row):
     # No identifiers, paths, packages, scanner text, snippets or analyst free text.
     rating = row["assessment"] or {}
     safe = {
-        "category": row["title"], "action": row["action"], "verify": row["verify"],
+        "category": row["title"], "action": row["action"],
         "priority": row["priority"], "likelihood": rating.get("likelihood"),
         "impact": rating.get("impact"), "fix_listed": bool(row["evidence"]["fixes"]),
     }
@@ -80,6 +82,20 @@ def request_draft(row):
         conn.close()
 
 
+def repeats_guidance(text, row):
+    """Flag close lexical matches. Low overlap is not evidence of correctness."""
+    def words(value):
+        return set(re.findall(r"[a-z0-9]+", value.lower()))
+
+    advice = words(text)
+    for field in ("action", "verify"):
+        baseline = words(row[field])
+        overlap = len(advice & baseline) / len(advice | baseline)
+        if overlap >= 0.8:
+            return True
+    return False
+
+
 def enrich(report):
     """Stop at the first service failure. Retain all deterministic findings."""
     report["model"] = MODEL
@@ -90,7 +106,8 @@ def enrich(report):
             continue
         try:
             draft = request_draft(row)
-            row["assistant"] = {"status": "unverified", **draft}
+            repeated = repeats_guidance(draft["recommendation"], row)
+            row["assistant"] = {"status": "unverified", "repeats_guidance": repeated, **draft}
         except (OSError, ValueError, RecursionError, HTTPException):
             row["assistant"] = {"status": "unavailable or rejected"}
             available = False

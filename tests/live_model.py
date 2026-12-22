@@ -17,6 +17,7 @@ def main():
         print(row["title"], draft["status"])
         if draft["status"] == "unverified":
             accepted += 1
+            print("  High overlap:", draft["repeats_guidance"])
             print("  Draft:", draft["recommendation"])
             print("  Check:", draft["question"])
         row["assistant"] = {"status": "off"}

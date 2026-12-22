@@ -36,8 +36,27 @@ class AssistantTests(unittest.TestCase):
                              "partner network", "1.2.0", "client.py"):
                 self.assertNotIn(excluded, wire)
             ctx_sent = json.loads(request["messages"][1]["content"])
-            self.assertEqual(set(ctx_sent), {"category", "action", "verify", "priority",
+            self.assertEqual(set(ctx_sent), {"category", "action", "priority",
                                              "likelihood", "impact", "fix_listed"})
+
+    def test_repeated_retest_guidance_is_flagged(self):
+        row = self.report["findings"][0]
+        text = "Verify that the client accepts the test CA and rejects an untrusted certificate."
+        self.assertTrue(assistant.repeats_guidance(text, row))
+        self.assertTrue(assistant.repeats_guidance(row["action"].upper(), row))
+        self.assertFalse(assistant.repeats_guidance(DRAFT["recommendation"], row))
+
+    def test_overlap_warning_preserves_the_original_control(self):
+        from triage.report import markdown
+        row = self.report["findings"][0]
+        action = row["action"]
+        draft = dict(DRAFT, recommendation=action)
+        self.report["inputs"] = {}
+        with patch("triage.assistant.request_draft", return_value=draft):
+            assistant.enrich(self.report)
+        self.assertIn("high word overlap", markdown(self.report))
+        self.assertEqual(row["action"], action)
+        self.assertEqual(row["review"], "pending")
 
     def test_unexpected_or_unsafe_draft_is_rejected(self):
         for bad in (dict(DRAFT, priority="LOW"), dict(DRAFT, approved=True), {},
@@ -95,7 +114,7 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(path, "/api/chat")
         self.assertEqual(request["format"], assistant.SCHEMA)
         self.assertFalse(request["stream"])
-        before["assistant"] = {"status": "unverified", **DRAFT}
+        before["assistant"] = {"status": "unverified", "repeats_guidance": False, **DRAFT}
         self.assertEqual(self.report["findings"][0], before)
         self.assertEqual(self.report["gate"], "HOLD")
 

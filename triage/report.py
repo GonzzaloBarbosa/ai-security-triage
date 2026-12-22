@@ -52,6 +52,8 @@ def markdown(report):
         if draft["status"] == "unverified":
             lines += ["", "**Unverified AI suggestion**", "", literal(draft["recommendation"]),
                       "", literal(draft["question"])]
+            if draft["repeats_guidance"]:
+                lines += ["", "Review note: high word overlap with existing guidance."]
         elif draft["status"] != "off":
             lines += ["", f"AI suggestion: {draft['status']}. Use the baseline guidance."]
         lines += ["", "- [ ] Record the owner, decision and retest evidence in the change record."]

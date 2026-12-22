@@ -64,6 +64,14 @@ class ReviewTests(unittest.TestCase):
         self.code["results"] = []
         self.assertEqual(self.run_review()["gate"], "HOLD")
 
+    def test_removal_requires_reconciliation_before_hold_can_clear(self):
+        self.code["results"] = [r for r in self.code["results"] if r["test_id"] != "B501"]
+        self.assertEqual(self.run_review()["gate"], "HOLD")
+        del self.context["assessments"]["bandit:B501:fleet/client.py:41"]
+        report = self.run_review()
+        self.assertEqual(report["gate"], "NO AUTOMATIC HOLD")
+        self.assertEqual([r["score"] for r in report["findings"]], [4, 1])
+
     def test_invalid_ratings_are_rejected(self):
         rating = next(iter(self.context["assessments"].values()))
         for value in (0, 4, True, 2.0, "2", None):
