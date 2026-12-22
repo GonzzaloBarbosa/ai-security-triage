@@ -1,0 +1,20 @@
+{
+  "asset": "fleet-maintenance-demo",
+  "assessments": {
+    "bandit:B501:fleet/client.py:41": {
+      "likelihood": 2,
+      "impact": 3,
+      "basis": "The client crosses a partner network. An untrusted response could change the maintenance schedule."
+    },
+    "bandit:B101:fleet/export.py:18": {
+      "likelihood": 1,
+      "impact": 1,
+      "basis": "This assertion checks a display label in an isolated export. The source record remains unchanged."
+    },
+    "pip-audit:DEMO-001:fleet-demo-reader@1.2.0": {
+      "likelihood": 2,
+      "impact": 2,
+      "basis": "A partner can supply the optional format. A failed import would delay one batch until manual recovery."
+    }
+  }
+}

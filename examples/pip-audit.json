@@ -1,0 +1,23 @@
+{
+  "dependencies": [
+    {
+      "name": "fleet-demo-reader",
+      "version": "1.2.0",
+      "vulns": [
+        {
+          "id": "DEMO-001",
+          "fix_versions": [
+            "1.2.1"
+          ],
+          "description": "Fictional availability issue in an optional import format."
+        }
+      ]
+    },
+    {
+      "name": "fleet-demo-utils",
+      "version": "0.1.0",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}

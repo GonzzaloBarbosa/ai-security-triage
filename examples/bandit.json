@@ -1,0 +1,29 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "filename": "fleet/client.py",
+      "line_number": 41,
+      "test_id": "B501",
+      "issue_severity": "HIGH",
+      "issue_confidence": "HIGH",
+      "issue_text": "Example client configuration requires review."
+    },
+    {
+      "filename": "fleet/export.py",
+      "line_number": 18,
+      "test_id": "B101",
+      "issue_severity": "LOW",
+      "issue_confidence": "HIGH",
+      "issue_text": "Example assertion in the offline export job."
+    },
+    {
+      "filename": "fleet/client.py",
+      "line_number": 41,
+      "test_id": "B501",
+      "issue_severity": "HIGH",
+      "issue_confidence": "HIGH",
+      "issue_text": "Example client configuration requires review."
+    }
+  ]
+}
